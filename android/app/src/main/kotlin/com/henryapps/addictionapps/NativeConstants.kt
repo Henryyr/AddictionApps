@@ -13,4 +13,6 @@ object NativeConstants {
     const val EXTRA_RESPECT_SLEEP_HOURS = "respect_sleep_hours"
     const val EXTRA_RANDOM_MIN_MINUTES = "random_min_minutes"
     const val EXTRA_RANDOM_MAX_MINUTES = "random_max_minutes"
+    const val PREF_DEFERRED_ALERT_ID = "native_deferred_alert_id"
+    const val PREF_DEFERRED_ALERT_TITLE = "native_deferred_alert_title"
 }

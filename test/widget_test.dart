@@ -11,10 +11,22 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Addiction Control'), findsOneWidget);
-    expect(find.text('1. Dynamic URL Blocker'), findsOneWidget);
-    expect(find.text('2. Jadwal Kunci Harian'), findsOneWidget);
 
     final listScrollable = find.byType(Scrollable).first;
+
+    await tester.scrollUntilVisible(
+      find.text('1. Dynamic URL Blocker'),
+      200,
+      scrollable: listScrollable,
+    );
+    expect(find.text('1. Dynamic URL Blocker'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('2. Jadwal Kunci Harian'),
+      200,
+      scrollable: listScrollable,
+    );
+    expect(find.text('2. Jadwal Kunci Harian'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('3. Extreme Anti-Smoke'),

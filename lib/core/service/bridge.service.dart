@@ -38,14 +38,65 @@ class Bridge {
     return _parseAlertPayload(raw);
   }
 
-  static Future<void> openAccessibilitySettings() =>
-      _channel.invokeMethod('openAccessibilitySettings');
+  static Future<void> openUsageStatsSettings() =>
+      _channel.invokeMethod('openUsageStatsSettings');
 
   static Future<void> openOverlaySettings() =>
       _channel.invokeMethod('openOverlaySettings');
 
   static Future<void> openExactAlarmSettings() =>
       _channel.invokeMethod('openExactAlarmSettings');
+
+  static Future<void> openBatteryOptimizationSettings() =>
+      _channel.invokeMethod('openBatteryOptimizationSettings');
+
+  static Future<void> openAppDetailsSettings() =>
+      _channel.invokeMethod('openAppDetailsSettings');
+
+  static Future<bool> startUrlVpn() async {
+    try {
+      final ok = await _channel.invokeMethod<bool>('startUrlVpn');
+      return ok ?? false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  static Future<bool> stopUrlVpn() async {
+    try {
+      final ok = await _channel.invokeMethod<bool>('stopUrlVpn');
+      return ok ?? false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  static Future<bool> setLockMonitorEnabled(bool enabled) async {
+    try {
+      final running = await _channel.invokeMethod<bool>(
+        'setLockMonitorEnabled',
+        {'enabled': enabled},
+      );
+      return running ?? false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  static Future<bool> showSystemOverlay(AlertModel alert) async {
+    try {
+      final shown = await _channel.invokeMethod<bool>('showSystemOverlay', {
+        'alertId': alert.id,
+        'title': alert.title,
+        'message': alert.message,
+        'requiredPhrase': alert.requiredPhrase,
+        'hasTimer': alert.lockDurationMinutes != null,
+      });
+      return shown ?? false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
 
   static Future<void> moveToBackground() async {
     try {
@@ -64,18 +115,35 @@ class Bridge {
     }
   }
 
-  static Future<({bool accessibility, bool overlay, bool exactAlarm})>
-      getPermissionStatus() async {
+  static Future<
+      ({
+        bool hasPlugin,
+        bool usageStats,
+        bool overlay,
+        bool vpnActive,
+        bool exactAlarm,
+        bool batteryUnrestricted,
+      })> getPermissionStatus() async {
     try {
       final res =
           await _channel.invokeMapMethod<String, dynamic>('getPermissionStatus');
       return (
-        accessibility: (res?['accessibility'] as bool?) ?? false,
+        hasPlugin: true,
+        usageStats: (res?['usageStats'] as bool?) ?? false,
         overlay: (res?['overlay'] as bool?) ?? false,
+        vpnActive: (res?['vpnActive'] as bool?) ?? false,
         exactAlarm: (res?['exactAlarm'] as bool?) ?? true,
+        batteryUnrestricted: (res?['batteryUnrestricted'] as bool?) ?? true,
       );
     } on MissingPluginException {
-      return (accessibility: false, overlay: false, exactAlarm: true);
+      return (
+        hasPlugin: false,
+        usageStats: false,
+        overlay: false,
+        vpnActive: false,
+        exactAlarm: true,
+        batteryUnrestricted: true,
+      );
     }
   }
 

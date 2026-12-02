@@ -1,3 +1,5 @@
+import 'package:addictionapps/core/helper/time_format.helper.dart';
+
 class LockSchedule {
   final int id;
   final int hour;
@@ -11,8 +13,7 @@ class LockSchedule {
     required this.durationMinutes,
   });
 
-  String get formattedTime =>
-      '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+  String get formattedTime => formatHourMinute(hour, minute);
 
   DateTime nextTriggerTime([DateTime? now]) {
     final current = now ?? DateTime.now();

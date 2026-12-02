@@ -77,7 +77,17 @@ class ExtremeAlarmReceiver : BroadcastReceiver() {
             val existingLockUntil = prefs.getLong("flutter.lock_until_millis", 0L)
             val mergedLockUntil = maxOf(existingLockUntil, newLockUntil)
             prefs.edit().putLong("flutter.lock_until_millis", mergedLockUntil).apply()
+            LockMonitorService.start(context)
         }
+
+        val fgPackage = ForegroundAppHelper.queryForegroundPackage(context)
+        if (fgPackage != null && ForegroundAppHelper.isBankingPackage(fgPackage)) {
+            ForegroundAppHelper.saveDeferredAlert(context, alertId, title)
+            LockMonitorService.start(context)
+            return
+        }
+
+        SystemLockOverlay.show(context, alertId = alertId, title = title)
 
         val launchIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
